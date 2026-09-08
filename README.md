@@ -1,108 +1,75 @@
-# Automatizando Tarefas com AWS Lambda e Amazon S3
+<div align="center">
 
-## Sobre o projeto
+# Automação com AWS Lambda e Amazon S3
 
-Este repositório foi criado para documentar minha prática no desafio da DIO sobre automação de tarefas com Amazon S3 e AWS Lambda.
+Laboratório serverless orientado a eventos, desenvolvido durante o bootcamp **GFT — Fundamentos de Cloud com AWS**, da DIO.
 
-Durante o laboratório, criei um bucket no S3, uma função Lambda e configurei um gatilho para que a função fosse executada automaticamente sempre que um novo arquivo fosse enviado para o bucket.
+![AWS](https://img.shields.io/badge/AWS-232F3E?style=flat-square&logo=amazonwebservices&logoColor=white)
+![Lambda](https://img.shields.io/badge/AWS_Lambda-FF9900?style=flat-square&logo=awslambda&logoColor=white)
+![S3](https://img.shields.io/badge/Amazon_S3-569A31?style=flat-square&logo=amazons3&logoColor=white)
 
-A ideia principal foi entender como um serviço da AWS pode iniciar outro serviço sem precisar executar nada manualmente.
+</div>
+
+## Objetivo
+
+Criar um fluxo em que o envio de um arquivo para um bucket Amazon S3 aciona automaticamente uma função AWS Lambda. A execução é registrada no Amazon CloudWatch, permitindo validar o funcionamento da automação.
+
+## Arquitetura
+
+~~~mermaid
+flowchart LR
+    A[Upload de arquivo] --> B[Amazon S3]
+    B -->|Evento| C[AWS Lambda]
+    C --> D[CloudWatch Logs]
+~~~
 
 ## Serviços utilizados
 
-- Amazon S3
-- AWS Lambda
-- Amazon CloudWatch
-- IAM
-
-## Criando o bucket no S3
-
-O primeiro passo foi criar um bucket chamado:
-
-```text
-dio-lambda-s3-lab-erick
-```
-
-Usei esse bucket para fazer o upload de um arquivo e iniciar a automação.
-
-![Bucket criado no S3](images/01-bucket-s3.jpg)
-
-## Criando a função Lambda
-
-Depois, criei uma função Lambda chamada:
-
-```text
-ProcessarArquivo
-```
-
-A função possui um código simples que registra uma mensagem quando é executada.
-
-Nesse laboratório, o objetivo não era criar um processamento complexo. O mais importante foi entender como o Lambda pode ser chamado automaticamente por outro serviço da AWS.
-
-Também configurei o bucket S3 como gatilho da função. Assim, sempre que um arquivo fosse enviado para o bucket, a Lambda seria executada.
-
-![Função Lambda com gatilho do S3](images/02-lambda-gatilho.jpg)
-
-## Testando a automação
-
-Para testar o funcionamento, enviei uma captura de tela para o bucket.
-
-Assim que o arquivo foi adicionado, o S3 gerou um evento e chamou a função Lambda automaticamente.
-
-Essa parte foi interessante porque deu para perceber melhor a ideia de automação dentro da AWS: uma ação simples, como fazer upload de um arquivo, pode iniciar outro processo sem intervenção manual.
-
-![Arquivo enviado para o bucket](images/03-upload-s3.jpg)
-
-## Verificando no CloudWatch
-
-Depois do upload, acessei o CloudWatch para conferir se a função realmente tinha sido executada.
-
-Nos logs apareceu a mensagem:
-
-```text
-Arquivo recebido no S3
-```
-
-Isso confirmou que o gatilho funcionou e que a Lambda foi executada corretamente.
-
-![Log da execução no CloudWatch](images/04-cloudwatch-logs.jpg)
+| Serviço | Responsabilidade |
+|---|---|
+| Amazon S3 | Armazenar o arquivo e gerar o evento de upload |
+| AWS Lambda | Executar o processamento sem servidor |
+| Amazon CloudWatch | Registrar e consultar os logs da execução |
+| AWS IAM | Controlar as permissões necessárias |
 
 ## Fluxo da automação
 
-```text
-Upload do arquivo
-        ↓
-Amazon S3
-        ↓
-Gatilho
-        ↓
-AWS Lambda
-        ↓
-CloudWatch Logs
-```
+1. Um arquivo é enviado ao bucket S3.
+2. O evento de criação do objeto aciona o gatilho configurado.
+3. A função Lambda é executada automaticamente.
+4. A mensagem da execução é registrada no CloudWatch Logs.
+5. Os logs confirmam que a integração funcionou corretamente.
 
-## O que aprendi
+## Evidências
 
-Antes desse laboratório, eu entendia o S3 principalmente como um serviço para armazenar arquivos.
+### Bucket criado no Amazon S3
 
-Com a prática, consegui entender que um evento dentro do bucket também pode iniciar outras tarefas automaticamente.
+![Bucket S3](images/01-bucket-s3.jpg)
 
-Nesse exemplo, a Lambda apenas registrou uma mensagem. Em um projeto real, ela poderia ser utilizada para:
+### Função Lambda e gatilho do S3
 
-- Redimensionar imagens;
-- Validar arquivos enviados;
-- Registrar dados no DynamoDB;
-- Enviar notificações;
-- Mover arquivos para outro local.
+![Lambda e gatilho](images/02-lambda-gatilho.jpg)
 
-Também entendi melhor a função do CloudWatch, que permite visualizar os logs e verificar se a Lambda foi executada corretamente ou se aconteceu algum erro.
+### Upload utilizado no teste
 
-Outro ponto importante foi perceber como o IAM está presente nesse processo, já que a função precisa ter permissões corretas para executar e registrar logs.
+![Upload no S3](images/03-upload-s3.jpg)
 
-## Conclusão
+### Execução registrada no CloudWatch
 
-Esse laboratório foi simples, mas me ajudou bastante a entender como diferentes serviços da AWS podem trabalhar juntos.
+![CloudWatch Logs](images/04-cloudwatch-logs.jpg)
 
-O principal aprendizado foi perceber que o envio de um arquivo para o S3 pode iniciar automaticamente uma função Lambda, sem a necessidade de executar o código manualmente ou manter um servidor ligado.
+## Aprendizados
 
-Essa prática também reforçou a importância de testar o fluxo completo e conferir os logs no CloudWatch para ter certeza de que a automação realmente funcionou.
+- Integração orientada a eventos entre serviços AWS
+- Execução serverless sem gerenciamento de servidores
+- Uso do CloudWatch para observabilidade e validação
+- Importância das permissões do IAM
+- Possibilidades de automação para validação, processamento e organização de arquivos
+
+## Possíveis evoluções
+
+- Redimensionar imagens automaticamente
+- Validar o formato dos arquivos recebidos
+- Registrar metadados em um banco de dados
+- Enviar notificações após o processamento
+- Criar a infraestrutura por meio de código
